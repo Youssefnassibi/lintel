@@ -167,7 +167,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Youssefnassibi/lintel@v0.1.0
+      - uses: Youssefnassibi/lintel@main
         with:
           working-directory: .          # where .claude/settings.json lives
           fail-on-audit: error          # error | warning | never
