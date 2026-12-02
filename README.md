@@ -188,7 +188,7 @@ and `--format json|sarif` for machines. Exit codes: `0` ok, `1` findings or fail
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: Youssefnassibi/lintel@main
+- uses: Youssefnassibi/lintel@v0.1.0
   with:
     fail-on-probe: high      # a silently allowed bypass fails the build
     fail-on-audit: error
