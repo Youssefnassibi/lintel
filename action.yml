@@ -1,0 +1,56 @@
+name: "Lintel"
+description: "Test, probe and audit Claude Code permission rules (.claude/settings.json)."
+author: "Lintel contributors"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  working-directory:
+    description: "Directory that contains .claude/settings.json."
+    default: "."
+  fail-on-audit:
+    description: "Fail the job on audit findings of this level: error, warning or never."
+    default: "error"
+  fail-on-probe:
+    description: "Fail the job on probe findings of this level: high (silently allowed), medium (prompt-level too) or never."
+    default: "high"
+  test-file:
+    description: "Optional policy test file (relative to working-directory) to run with `lintel test`."
+    default: ""
+  python-version:
+    description: "Python version used to run Lintel."
+    default: "3.12"
+
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+    - name: Install Lintel from this action's checkout
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: python -m pip install "$ACTION_PATH"
+    - name: Run Lintel
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        FAIL_AUDIT: ${{ inputs.fail-on-audit }}
+        FAIL_PROBE: ${{ inputs.fail-on-probe }}
+        TEST_FILE: ${{ inputs.test-file }}
+      run: |
+        status=0
+        echo "::group::lintel audit"
+        lintel audit --fail-on "$FAIL_AUDIT" || status=1
+        echo "::endgroup::"
+        echo "::group::lintel probe"
+        lintel probe --fail-on "$FAIL_PROBE" || status=1
+        echo "::endgroup::"
+        if [ -n "$TEST_FILE" ]; then
+          echo "::group::lintel test"
+          lintel test "$TEST_FILE" || status=1
+          echo "::endgroup::"
+        fi
+        exit $status

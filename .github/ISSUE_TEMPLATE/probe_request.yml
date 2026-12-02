@@ -1,0 +1,26 @@
+name: Probe idea
+description: A spelling, wrapper, equivalent program or file channel that a deny rule might miss
+labels: [probe]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The variant
+      description: The rule it should get past, the call, and why a text-matching rule would miss it.
+    validations:
+      required: true
+  - type: dropdown
+    id: tier
+    attributes:
+      label: How well grounded is it?
+      options:
+        - documented (the official docs show it)
+        - derived (follows from documented rules)
+        - reported (a public issue describes it)
+        - heuristic (plausible, docs are silent)
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Link (documentation or issue), if any

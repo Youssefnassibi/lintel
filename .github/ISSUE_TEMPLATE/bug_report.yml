@@ -1,0 +1,28 @@
+name: Bug report
+description: Lintel crashed, printed something wrong or behaved unexpectedly
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Include the exact command and its output. Remove anything private from settings you paste.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: settings
+    attributes:
+      label: Minimal settings or test file that reproduces it
+      render: json
+  - type: input
+    id: version
+    attributes:
+      label: Output of `lintel --version` and `python --version`
+    validations:
+      required: true

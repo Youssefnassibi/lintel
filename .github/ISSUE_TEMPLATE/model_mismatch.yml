@@ -1,0 +1,29 @@
+name: Model mismatch
+description: Lintel's verdict differs from the Claude Code documentation or from what Claude Code actually does
+labels: [model-mismatch, needs-evidence]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Lintel simulates the *documented* behaviour. This template is for the cases where that is wrong or incomplete.
+        A documentation link or an observation on a stated Claude Code version is what makes this actionable.
+  - type: textarea
+    id: rule
+    attributes:
+      label: The rule(s) and the call
+      description: "For example the deny rule Bash(rm *) and the call Bash with input /bin/rm -rf build/."
+    validations:
+      required: true
+  - type: input
+    id: lintel
+    attributes:
+      label: What Lintel says (`lintel check ... --explain`)
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence for the different behaviour
+      description: A link to the documentation section, or what you observed, with your Claude Code version and permission mode.
+    validations:
+      required: true

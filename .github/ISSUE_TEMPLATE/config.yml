@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem privately
+    url: https://github.com/Youssefnassibi/lintel/security/advisories/new
+    about: Lintel must never execute what it analyses. If you can make it do so, report it here, not in a public issue.

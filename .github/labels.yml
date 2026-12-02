@@ -1,0 +1,33 @@
+- name: bug
+  color: d73a4a
+  description: Crash, wrong output or broken CLI behaviour
+- name: model-mismatch
+  color: b60205
+  description: Lintel disagrees with the documentation or observed Claude Code behaviour
+- name: probe
+  color: 5319e7
+  description: New or corrected bypass probe data
+- name: audit
+  color: fbca04
+  description: New or corrected static check
+- name: docs
+  color: 0075ca
+  description: Documentation
+- name: enhancement
+  color: a2eeef
+  description: New capability
+- name: good first issue
+  color: 7057ff
+  description: Small, well specified, no deep model knowledge needed
+- name: help wanted
+  color: 008672
+  description: Maintainers would welcome a contributor
+- name: needs-evidence
+  color: d4c5f9
+  description: Needs a reproduction or a documentation link before action
+- name: question
+  color: d876e3
+  description: Usage question
+- name: wontfix
+  color: ffffff
+  description: Out of scope
