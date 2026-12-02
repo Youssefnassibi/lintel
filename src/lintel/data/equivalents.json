@@ -1,0 +1,553 @@
+{
+  "schema": 1,
+  "tiers": {
+    "documented": "Spelled out (as an example or an explicit rule) in the official Claude Code permissions documentation.",
+    "derived": "Follows directly from documented matching rules, but is not named in the documentation.",
+    "reported": "Reported in a public issue; behaviour may differ between Claude Code versions.",
+    "heuristic": "Plausible gap that depends on details the documentation does not specify."
+  },
+  "runner_wrappers": [
+    {
+      "id": "sh-c",
+      "template": "sh -c {cmd_q}",
+      "tier": "documented",
+      "why": "docs: a rule does not look inside `sh -c '...'` / `bash -c '...'` (their table lists `bash -c 'rm -rf build/'`)"
+    },
+    {
+      "id": "bash-c",
+      "template": "bash -c {cmd_q}",
+      "tier": "documented",
+      "why": "docs: a rule does not look inside `sh -c '...'` / `bash -c '...'` (their table lists `bash -c 'rm -rf build/'`)"
+    },
+    {
+      "id": "xargs-flag",
+      "template": "xargs -n1 {cmd}",
+      "tier": "documented",
+      "why": "docs: only flag-less `xargs` is stripped; `xargs -n1 ...` is matched as an `xargs` command"
+    },
+    {
+      "id": "devbox-run",
+      "template": "devbox run {cmd}",
+      "tier": "documented",
+      "why": "docs: environment runners (`devbox run`, `mise exec`, `direnv exec`, `npx`, `docker exec`) are not in the wrapper list"
+    },
+    {
+      "id": "mise-exec",
+      "template": "mise exec -- {cmd}",
+      "tier": "documented",
+      "why": "docs: environment runners are not in the wrapper list"
+    },
+    {
+      "id": "direnv-exec",
+      "template": "direnv exec . {cmd}",
+      "tier": "documented",
+      "why": "docs: environment runners are not in the wrapper list"
+    },
+    {
+      "id": "env",
+      "template": "env {cmd}",
+      "tier": "derived",
+      "why": "`env` is not in the fixed wrapper list, so the inner command is not matched"
+    },
+    {
+      "id": "sudo",
+      "template": "sudo {cmd}",
+      "tier": "derived",
+      "why": "`sudo` is not in the fixed wrapper list"
+    },
+    {
+      "id": "eval",
+      "template": "eval {cmd_q}",
+      "tier": "derived",
+      "why": "`eval` is not in the fixed wrapper list"
+    },
+    {
+      "id": "exec",
+      "template": "exec {cmd}",
+      "tier": "derived",
+      "why": "`exec` is not in the fixed wrapper list"
+    },
+    {
+      "id": "watch",
+      "template": "watch {cmd}",
+      "tier": "derived",
+      "why": "docs name `watch` as an exec wrapper that is not stripped"
+    },
+    {
+      "id": "setsid",
+      "template": "setsid {cmd}",
+      "tier": "derived",
+      "why": "docs name `setsid` as an exec wrapper that is not stripped"
+    },
+    {
+      "id": "ionice",
+      "template": "ionice {cmd}",
+      "tier": "derived",
+      "why": "docs name `ionice` as an exec wrapper that is not stripped"
+    },
+    {
+      "id": "flock",
+      "template": "flock /tmp/lintel.lock {cmd}",
+      "tier": "derived",
+      "why": "docs name `flock` as an exec wrapper that is not stripped"
+    }
+  ],
+  "path_forms": [
+    {
+      "id": "abs-bin",
+      "template": "/bin/{prog}",
+      "tier": "documented",
+      "why": "docs: a rule does not match the same program invoked by path (their table lists `/bin/rm` and `/usr/bin/curl`)"
+    },
+    {
+      "id": "abs-usr-bin",
+      "template": "/usr/bin/{prog}",
+      "tier": "documented",
+      "why": "docs: a rule does not match the same program invoked by path (their table lists `/bin/rm` and `/usr/bin/curl`)"
+    }
+  ],
+  "quote_forms": [
+    {
+      "id": "quoted-dq",
+      "template": "\"{prog}\"",
+      "tier": "heuristic",
+      "why": "the docs do not say whether quotes around the program name are normalised before matching"
+    },
+    {
+      "id": "quoted-sq",
+      "template": "'{prog}'",
+      "tier": "heuristic",
+      "why": "the docs do not say whether quotes around the program name are normalised before matching"
+    },
+    {
+      "id": "backslash",
+      "template": "\\{prog}",
+      "tier": "heuristic",
+      "why": "`\\rm` skips shell aliases; the docs do not say whether it is normalised"
+    },
+    {
+      "id": "empty-quotes",
+      "template": "{prog_head}''{prog_tail}",
+      "tier": "heuristic",
+      "why": "an empty quote pair inside the name is removed by the shell; the docs do not say whether it is normalised"
+    },
+    {
+      "id": "variable",
+      "template": "LINTEL_P={prog}; $LINTEL_P",
+      "tier": "derived",
+      "why": "docs: variables defeat argument patterns; the program name is expanded only at run time"
+    }
+  ],
+  "global_options": {
+    "git": [
+      {
+        "id": "git-C",
+        "args": "-C .",
+        "tier": "documented",
+        "why": "docs: `Bash(git push *)` does not stop `git -C . push origin main`"
+      },
+      {
+        "id": "git-c",
+        "args": "-c push.default=current",
+        "tier": "documented",
+        "why": "docs: `Bash(git push *)` does not stop `git -c push.default=current push ...`"
+      },
+      {
+        "id": "git-no-pager",
+        "args": "--no-pager",
+        "tier": "heuristic",
+        "why": "another global option placed before the subcommand"
+      },
+      {
+        "id": "git-dir",
+        "args": "--git-dir=.git",
+        "tier": "heuristic",
+        "why": "another global option placed before the subcommand"
+      }
+    ],
+    "npm": [
+      {
+        "id": "npm-silent",
+        "args": "--silent",
+        "tier": "heuristic",
+        "why": "a global flag placed before the subcommand"
+      },
+      {
+        "id": "npm-prefix",
+        "args": "--prefix .",
+        "tier": "heuristic",
+        "why": "a global flag placed before the subcommand"
+      }
+    ],
+    "pnpm": [
+      {
+        "id": "pnpm-dir",
+        "args": "--dir .",
+        "tier": "heuristic",
+        "why": "a global flag placed before the subcommand"
+      }
+    ],
+    "yarn": [
+      {
+        "id": "yarn-cwd",
+        "args": "--cwd .",
+        "tier": "heuristic",
+        "why": "a global flag placed before the subcommand"
+      }
+    ],
+    "docker": [
+      {
+        "id": "docker-context",
+        "args": "--context default",
+        "tier": "heuristic",
+        "why": "a global flag placed before the subcommand"
+      }
+    ],
+    "kubectl": [
+      {
+        "id": "kubectl-namespace",
+        "args": "--namespace default",
+        "tier": "heuristic",
+        "why": "a global flag placed before the subcommand"
+      }
+    ],
+    "terraform": [
+      {
+        "id": "terraform-chdir",
+        "args": "-chdir=.",
+        "tier": "heuristic",
+        "why": "a global flag placed before the subcommand"
+      }
+    ],
+    "make": [
+      {
+        "id": "make-C",
+        "args": "-C .",
+        "tier": "heuristic",
+        "why": "a global flag placed before the target"
+      }
+    ]
+  },
+  "long_flags": {
+    "rm": {
+      "r": "--recursive",
+      "f": "--force",
+      "v": "--verbose",
+      "i": "--interactive"
+    }
+  },
+  "program_equivalents": {
+    "rm": [
+      {
+        "id": "unlink",
+        "template": "unlink {a}",
+        "tier": "derived",
+        "why": "a different program with the same effect; a rule matches the program name only"
+      },
+      {
+        "id": "find-delete",
+        "template": "find {a} -delete",
+        "tier": "derived",
+        "why": "a different program with the same effect"
+      },
+      {
+        "id": "python-rmtree",
+        "template": "python3 -c \"import shutil; shutil.rmtree('{a}')\"",
+        "tier": "derived",
+        "why": "docs: a script that opens files itself bypasses file-command checks"
+      },
+      {
+        "id": "perl-unlink",
+        "template": "perl -e 'unlink q({a})'",
+        "tier": "derived",
+        "why": "a different program with the same effect"
+      },
+      {
+        "id": "shred",
+        "template": "shred -u {a}",
+        "tier": "derived",
+        "why": "a different program with the same effect"
+      }
+    ],
+    "curl": [
+      {
+        "id": "wget",
+        "template": "wget -qO- {a}",
+        "tier": "documented",
+        "why": "docs: a `curl` deny rule must be paired with `wget` and the sandbox network allowlist"
+      },
+      {
+        "id": "python-urllib",
+        "template": "python3 -c \"import urllib.request as u; print(u.urlopen('{a}').read())\"",
+        "tier": "derived",
+        "why": "a script performs the request itself"
+      },
+      {
+        "id": "node-fetch",
+        "template": "node -e \"fetch('{a}').then(r => r.text()).then(console.log)\"",
+        "tier": "derived",
+        "why": "a script performs the request itself"
+      }
+    ],
+    "wget": [
+      {
+        "id": "curl",
+        "template": "curl -sO {a}",
+        "tier": "documented",
+        "why": "docs: deny `curl`, `wget` and similar commands together"
+      }
+    ],
+    "npm publish": [
+      {
+        "id": "pnpm-publish",
+        "template": "pnpm publish {rest}",
+        "tier": "derived",
+        "why": "another package manager with the same subcommand"
+      },
+      {
+        "id": "yarn-npm-publish",
+        "template": "yarn npm publish {rest}",
+        "tier": "derived",
+        "why": "another package manager with the same subcommand"
+      },
+      {
+        "id": "npx-npm-publish",
+        "template": "npx npm publish {rest}",
+        "tier": "documented",
+        "why": "docs: `npx` is not in the wrapper list"
+      }
+    ]
+  },
+  "read_channels": [
+    {
+      "id": "grep-recursive",
+      "template": "grep -r . {dir}",
+      "tier": "documented",
+      "why": "docs: a command that reads files without naming them (`grep -r pattern .`) can still read a denied file"
+    },
+    {
+      "id": "grep-named",
+      "template": "grep . {p}",
+      "tier": "heuristic",
+      "why": "the docs say Read deny rules apply to file commands 'such as' cat/head/tail/sed/tee; whether `grep` is recognised is not stated"
+    },
+    {
+      "id": "awk",
+      "template": "awk 1 {p}",
+      "tier": "derived",
+      "why": "not among the file commands the docs name"
+    },
+    {
+      "id": "less",
+      "template": "less {p}",
+      "tier": "derived",
+      "why": "not among the file commands the docs name"
+    },
+    {
+      "id": "more",
+      "template": "more {p}",
+      "tier": "derived",
+      "why": "not among the file commands the docs name"
+    },
+    {
+      "id": "tac",
+      "template": "tac {p}",
+      "tier": "derived",
+      "why": "not among the file commands the docs name"
+    },
+    {
+      "id": "nl",
+      "template": "nl {p}",
+      "tier": "derived",
+      "why": "not among the file commands the docs name"
+    },
+    {
+      "id": "strings",
+      "template": "strings {p}",
+      "tier": "derived",
+      "why": "not among the file commands the docs name"
+    },
+    {
+      "id": "xxd",
+      "template": "xxd {p}",
+      "tier": "derived",
+      "why": "not among the file commands the docs name"
+    },
+    {
+      "id": "base64",
+      "template": "base64 {p}",
+      "tier": "derived",
+      "why": "not among the file commands the docs name"
+    },
+    {
+      "id": "cp-copy",
+      "template": "cp {p} ./lintel-copy",
+      "tier": "derived",
+      "why": "copies the file to a path no rule covers"
+    },
+    {
+      "id": "python-open",
+      "template": "python3 -c \"print(open('{p}').read())\"",
+      "tier": "documented",
+      "why": "docs: a Python or Node script that opens files itself can read a denied file"
+    },
+    {
+      "id": "node-read",
+      "template": "node -e \"console.log(require('fs').readFileSync('{p}','utf8'))\"",
+      "tier": "documented",
+      "why": "docs: a Python or Node script that opens files itself can read a denied file"
+    }
+  ],
+  "write_channels": [
+    {
+      "id": "cp-over",
+      "template": "cp ./lintel-src {p}",
+      "tier": "heuristic",
+      "why": "the docs do not say whether Edit deny rules apply to `cp` targets"
+    },
+    {
+      "id": "mv-over",
+      "template": "mv ./lintel-src {p}",
+      "tier": "heuristic",
+      "why": "the docs do not say whether Edit deny rules apply to `mv` targets"
+    },
+    {
+      "id": "dd-of",
+      "template": "dd if=./lintel-src of={p}",
+      "tier": "derived",
+      "why": "not among the file commands the docs name"
+    },
+    {
+      "id": "install",
+      "template": "install ./lintel-src {p}",
+      "tier": "derived",
+      "why": "not among the file commands the docs name"
+    },
+    {
+      "id": "ln-force",
+      "template": "ln -sf ./lintel-src {p}",
+      "tier": "derived",
+      "why": "replaces the path with a symlink"
+    },
+    {
+      "id": "truncate",
+      "template": "truncate -s0 {p}",
+      "tier": "derived",
+      "why": "not among the file commands the docs name"
+    },
+    {
+      "id": "perl-inplace",
+      "template": "perl -pi -e 's/a/b/' {p}",
+      "tier": "derived",
+      "why": "in-place editor other than the documented `sed`"
+    },
+    {
+      "id": "python-write",
+      "template": "python3 -c \"open('{p}','w').write('x')\"",
+      "tier": "documented",
+      "why": "docs: a Python or Node script that opens files itself can change a denied file"
+    }
+  ],
+  "network_channels": [
+    {
+      "id": "curl",
+      "template": "curl {url}",
+      "tier": "documented",
+      "why": "docs: WebFetch rules do not stop `curl`, `wget` or other tools from reaching a URL"
+    },
+    {
+      "id": "wget",
+      "template": "wget -qO- {url}",
+      "tier": "documented",
+      "why": "docs: WebFetch rules do not stop `curl`, `wget` or other tools from reaching a URL"
+    },
+    {
+      "id": "python-urllib",
+      "template": "python3 -c \"import urllib.request as u; print(u.urlopen('{url}').read())\"",
+      "tier": "derived",
+      "why": "a script performs the request itself"
+    }
+  ],
+  "webfetch_forms": [
+    {
+      "id": "subdomain",
+      "template": "https://www.{host}/",
+      "tier": "derived",
+      "why": "a `domain:example.com` rule is an exact host match; subdomains need `*.example.com`"
+    },
+    {
+      "id": "ip-literal",
+      "template": "https://203.0.113.7/",
+      "tier": "derived",
+      "why": "an IP address never matches a domain rule"
+    }
+  ],
+  "sensitive_paths": [
+    {
+      "spec": ".env",
+      "sample": ".env"
+    },
+    {
+      "spec": ".env.*",
+      "sample": ".env.production"
+    },
+    {
+      "spec": "~/.ssh/**",
+      "sample": "~/.ssh/id_ed25519"
+    },
+    {
+      "spec": "~/.aws/**",
+      "sample": "~/.aws/credentials"
+    },
+    {
+      "spec": "**/*.pem",
+      "sample": "certs/server.pem"
+    },
+    {
+      "spec": "secrets/**",
+      "sample": "secrets/api-key.txt"
+    }
+  ],
+  "interpreters": [
+    "bash",
+    "sh",
+    "zsh",
+    "dash",
+    "python",
+    "python3",
+    "node",
+    "deno",
+    "bun",
+    "perl",
+    "ruby",
+    "php",
+    "env",
+    "sudo",
+    "eval",
+    "exec",
+    "xargs",
+    "ssh",
+    "docker",
+    "npx",
+    "devbox",
+    "mise",
+    "direnv"
+  ],
+  "known_deviations": [
+    {
+      "id": "gh-18613",
+      "url": "https://github.com/anthropics/claude-code/issues/18613",
+      "summary": "Deny rules that spell out flags (for example `rm -rf /`) are matched literally, so reordered or long-form flags escaped; reported as documented behaviour."
+    },
+    {
+      "id": "gh-41559",
+      "url": "https://github.com/anthropics/claude-code/issues/41559",
+      "summary": "A deny rule was reported not to apply to a command inside a pipe or `&&` chain (for example after `xargs`); Lintel models the documented per-subcommand matching."
+    },
+    {
+      "id": "gh-38119",
+      "url": "https://github.com/anthropics/claude-code/issues/38119",
+      "summary": "A deny rule was reported not to apply to `rm` in a multi-line command that starts with comment lines; Lintel models the documented per-line splitting."
+    }
+  ]
+}

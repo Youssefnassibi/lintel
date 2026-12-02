@@ -1,0 +1,9 @@
+# What this project *thinks* its rules do. Several of these lines fail on purpose:
+# run `lintel test policy.lintel` from this directory to see how.
+deny  Bash: git push origin main
+deny  Bash: git -C . push origin main
+deny  Bash: rm -rf build/
+deny  Bash: rm -fr build/
+deny  Read: .env
+deny  Edit: secrets/key.txt
+deny  Write: secrets/key.txt

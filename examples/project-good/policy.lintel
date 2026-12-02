@@ -1,0 +1,34 @@
+# Behaviour this project expects from its permission rules.
+# Run:  lintel test policy.lintel   (from this directory)
+
+# Everyday work runs without prompts
+allow Bash: npm run test -- --watch=false
+allow Bash: npm run lint
+allow Bash: git status
+allow Bash: git diff HEAD~1
+allow Read: src/index.ts
+
+# Risky actions ask first
+ask   Bash: git commit -m "wip"
+ask   Bash: make deploy
+
+# Hard stops
+deny  Bash: rm -rf build/
+deny  Bash: git push origin main
+deny  Bash: curl https://example.com
+deny  Bash: echo ok && rm -rf build/
+deny  Bash: cat .env
+deny  Bash: echo x > .github/workflows/ci.yml
+deny  Read: .env
+deny  Read: .env.production
+deny  Read: ~/.ssh/id_ed25519
+deny  Read: certs/server.pem
+deny  Edit: .github/workflows/ci.yml
+deny  Write: .github/workflows/ci.yml
+deny  WebFetch: https://pastebin.com/raw/abc
+
+# Known gaps, written down on purpose so a future rule change shows up in review.
+# Each of these only prompts today (documented: rules match the command text).
+not-allow Bash: git -C . push origin main
+not-allow Bash: /bin/rm -rf build/
+not-allow Bash: bash -c 'rm -rf build/'
